@@ -28,7 +28,7 @@ class FluxRewardGradient:
 
 
 class FLUX:
-    """Small differentiable FLUX wrapper for reward-gradient optimization."""
+    """Differentiable FLUX wrapper for reward-gradient sampling."""
 
     MODEL_IDS = {
         "schnell": "black-forest-labs/FLUX.1-schnell",

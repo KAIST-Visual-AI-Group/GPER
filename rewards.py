@@ -30,11 +30,7 @@ class AestheticMLP(nn.Module):
 
 
 class AestheticScorer(nn.Module):
-    """Differentiable Aesthetic Score scorer.
-
-    Replace this file to use a different reward while keeping the model and
-    method code unchanged.
-    """
+    """Aesthetic Score reward."""
 
     DEFAULT_WEIGHTS = Path(__file__).resolve().parent / "assets" / "sac+logos+ava1-l14-linearMSE.pth"
     WEIGHTS_URL = (
@@ -95,7 +91,7 @@ class AestheticScorer(nn.Module):
 
 
 class PickScoreScorer(nn.Module):
-    """PickScore evaluator for generated image-text pairs."""
+    """PickScore reward for image-text pairs."""
 
     MODEL_ID = "yuvalkirstain/PickScore_v1"
     PROCESSOR_ID = "laion/CLIP-ViT-H-14-laion2B-s32B-b79K"
