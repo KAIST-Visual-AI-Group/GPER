@@ -24,6 +24,13 @@ def project_wgnc(y: Tensor, block_size: int = 16) -> Tensor:
     """Project onto the white Gaussian noise feasible set."""
     shape = y.shape
     dtype = y.dtype
+    n = y.numel()
+    divisor = 2 * block_size
+    if n % divisor:
+        raise ValueError(
+            f"WGNC projection requires the flattened latent dimension to be divisible by {divisor}, "
+            f"got {n}. Use a latent size divisible by {divisor} or change block_size."
+        )
     y = f_r_to_c(y.reshape(-1))
     eps = 1e-6
     gamma = math.pi / 4.0

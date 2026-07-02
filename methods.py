@@ -63,6 +63,8 @@ def optimize_gradient_preconditioning(
     if final_reward > best_reward:
         best_reward = final_reward
         best_image = final_image.detach()
+    if best_image is None:
+        raise RuntimeError("gradient preconditioning did not produce a finite-reward image")
 
     return {
         "image": best_image,

@@ -73,9 +73,9 @@ pip install \
 ```
 
 The first run downloads the FLUX and CLIP checkpoints unless they are already in
-your Hugging Face cache. Reward checkpoints are downloaded on demand unless
-local paths or cached files are available. Use `--local-files-only` when all
-required checkpoints are already available locally.
+your Hugging Face cache. Reward checkpoints are downloaded on demand unless the
+expected files are already available in `assets/` or the Hugging Face cache. Use
+`--local-files-only` when all required checkpoints are already available locally.
 
 ## Code Structure
 
@@ -96,13 +96,12 @@ required checkpoints are already available locally.
 
 The runner keeps the model and reward components separate:
 
-- Select the generator with `--model`; the default is `flux`.
-- Select the optimization reward with `--target-reward`; the default is
-  `aesthetic`.
+- Select the generator with `--model`, `--variant`, and `--model-id`.
+- Set the generation resolution with `--height` and `--width`.
+- Select the target reward with `--target-reward`.
+- Select held-out rewards with `--eval-rewards`.
 - Select the prompt set with `--dataset`, or pass a text or JSON list with
   `--prompt-file`.
-- Add held-out rewards to the output CSV with `--eval-rewards`, e.g.
-  `--eval-rewards pickscore`.
 
 ## Run
 
@@ -121,8 +120,8 @@ python run.py \
 ```
 
 The default prompts are the 45 animal classes in `datasets/animal_prompts.txt`.
-The command above uses Aesthetic Score for optimization and reports PickScore as
-a held-out reward.
+The command above uses Aesthetic Score as the target reward and reports
+PickScore as a held-out reward.
 
 ## Outputs
 
@@ -135,16 +134,15 @@ Each run writes:
 
 ## Useful Options
 
-- `--model`: model registry key, currently `flux`.
-- `--dataset`: dataset registry key, currently `animals`.
-- `--target-reward`: reward used for optimization; the default is `aesthetic`.
-- `--eval-rewards`: comma-separated held-out rewards; the default is `pickscore`.
+- `--num-iters`: number of optimization steps.
 - `--lr`: Adam learning rate for initial-noise optimization.
 - `--grad-clip`: RMS clipping value before the projected gradient update.
+- `--guidance`: classifier-free guidance scale used by the generator.
 - `--no-latent-projection`: disable projection of the optimized latent.
-- `--prompt-file`: replace the 45-animal prompt list.
-- `--aesthetic-weights`: path to local Aesthetic Score weights.
-- `--height`, `--width`: FLUX generation resolution.
+- `--max-prompts`: limit the number of prompts in a run.
+- `--seed`: base random seed.
+- `--save-images`: save generated images.
+- `--outdir`: output directory.
 - `--cache-dir`: set a local Hugging Face cache directory.
 
 ## Third-Party Weights

@@ -12,7 +12,7 @@ from tqdm.auto import tqdm
 
 from methods import optimize_gradient_preconditioning
 from models import build_model
-from rewards import build_reward
+from rewards import build_reward, reward_choices
 
 
 ROOT = Path(__file__).resolve().parent
@@ -92,6 +92,26 @@ def save_summary(rows: list[dict[str, float | int | str]], metrics: list[str], p
             )
 
 
+def validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace, eval_rewards: list[str]) -> None:
+    if args.max_prompts is not None and args.max_prompts < 1:
+        parser.error("--max-prompts must be at least 1")
+    if args.num_iters < 1:
+        parser.error("--num-iters must be at least 1")
+    if args.lr <= 0:
+        parser.error("--lr must be positive")
+    if args.grad_clip <= 0:
+        parser.error("--grad-clip must be positive")
+    if args.height < 1 or args.width < 1:
+        parser.error("--height and --width must be positive")
+
+    available = set(reward_choices())
+    requested = [args.target_reward.lower(), *eval_rewards]
+    unknown = [name for name in requested if name not in available]
+    if unknown:
+        choices = ", ".join(sorted(available))
+        parser.error(f"unknown reward '{unknown[0]}'. Available rewards: {choices}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", default="animals")
@@ -112,7 +132,6 @@ def main() -> None:
     parser.add_argument("--guidance", type=float, default=1.0)
     parser.add_argument("--outdir", type=Path, default=Path("outputs/gradient_preconditioning_animals"))
     parser.add_argument("--cache-dir", type=Path, default=None)
-    parser.add_argument("--aesthetic-weights", type=Path, default=None)
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--save-images", action="store_true")
     parser.add_argument("--no-latent-projection", action="store_false", dest="project_latent")
@@ -125,10 +144,11 @@ def main() -> None:
         os.environ.setdefault("HF_HUB_CACHE", str(args.cache_dir / "hub"))
         os.environ.setdefault("TRANSFORMERS_CACHE", str(args.cache_dir / "transformers"))
 
-    args.outdir.mkdir(parents=True, exist_ok=True)
+    eval_rewards = parse_names(args.eval_rewards)
+    validate_args(parser, args, eval_rewards)
     prompt_path = dataset_path(args.dataset, args.prompt_file)
     prompts = read_prompts(prompt_path, args.max_prompts)
-    eval_rewards = parse_names(args.eval_rewards)
+    args.outdir.mkdir(parents=True, exist_ok=True)
     save_config(args, args.outdir / "config.json", prompt_path, eval_rewards)
     model = build_model(
         args.model,
@@ -150,7 +170,6 @@ def main() -> None:
         target_reward_name,
         device=model.device,
         dtype=torch.float32,
-        aesthetic_weights=args.aesthetic_weights,
         local_files_only=args.local_files_only,
         cache_dir=(args.cache_dir / "hub") if args.cache_dir is not None else None,
     )
@@ -160,7 +179,6 @@ def main() -> None:
             name,
             device=model.device,
             dtype=torch.float32,
-            aesthetic_weights=args.aesthetic_weights,
             local_files_only=args.local_files_only,
             cache_dir=(args.cache_dir / "hub") if args.cache_dir is not None else None,
         )

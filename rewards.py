@@ -47,12 +47,11 @@ class AestheticScorer(nn.Module):
         *,
         device: str | torch.device = "cuda",
         dtype: torch.dtype = torch.float32,
-        weights_path: str | Path | None = None,
         local_files_only: bool = False,
         cache_dir: str | Path | None = None,
     ) -> None:
         super().__init__()
-        path = Path(weights_path) if weights_path else self.DEFAULT_WEIGHTS
+        path = self.DEFAULT_WEIGHTS
         if not path.exists():
             if local_files_only:
                 raise FileNotFoundError(
@@ -169,14 +168,12 @@ def build_aesthetic(
     *,
     device: str | torch.device = "cuda",
     dtype: torch.dtype = torch.float32,
-    aesthetic_weights: str | Path | None = None,
     local_files_only: bool = False,
     cache_dir: str | Path | None = None,
 ) -> nn.Module:
     return AestheticScorer(
         device=device,
         dtype=dtype,
-        weights_path=aesthetic_weights,
         local_files_only=local_files_only,
         cache_dir=cache_dir,
     )
@@ -186,7 +183,6 @@ def build_pickscore(
     *,
     device: str | torch.device = "cuda",
     dtype: torch.dtype = torch.float32,
-    aesthetic_weights: str | Path | None = None,
     local_files_only: bool = False,
     cache_dir: str | Path | None = None,
 ) -> nn.Module:
@@ -208,12 +204,15 @@ def _choices(registry: dict[str, object]) -> str:
     return ", ".join(sorted(registry))
 
 
+def reward_choices() -> list[str]:
+    return sorted(REWARD_REGISTRY)
+
+
 def build_reward(
     name: str,
     *,
     device: str | torch.device = "cuda",
     dtype: torch.dtype = torch.float32,
-    aesthetic_weights: str | Path | None = None,
     local_files_only: bool = False,
     cache_dir: str | Path | None = None,
 ) -> nn.Module:
@@ -223,7 +222,6 @@ def build_reward(
     return REWARD_REGISTRY[key](
         device=device,
         dtype=dtype,
-        aesthetic_weights=aesthetic_weights,
         local_files_only=local_files_only,
         cache_dir=cache_dir,
     )
